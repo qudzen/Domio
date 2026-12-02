@@ -92,63 +92,50 @@ Domio/
 
 ## Быстрый старт
 
-### 1. Клонировать репозиторий
+Нужны **Node.js 22+** и **Docker** — остальное подготовит скрипт.
 
 ```bash
 git clone https://github.com/qudzen/Domio.git
 cd Domio
+npm install        # корневые зависимости (concurrently)
+npm run setup      # .env, PostgreSQL, зависимости, миграции и seed
+npm run dev        # запускает API и Web одновременно
 ```
 
-### 2. Поднять базу данных (Docker)
+Откройте http://localhost:5173 (сайт) и http://localhost:3000/api/docs (Swagger).
+Остановить — `Ctrl+C`. База останавливается командой `npm run db:down`.
+
+Что делает `npm run setup`:
+- создаёт `api/.env` и `web/.env` из примеров, если их нет;
+- генерирует `JWT_ACCESS_SECRET`, если он пустой или дефолтный;
+- поднимает PostgreSQL в Docker (порт `5433`) и ждёт готовности;
+- ставит зависимости `api/` и `web/`, если нет `node_modules`;
+- применяет миграции и запускает идемпотентный seed.
+
+### Без Docker
+
+Используете локальный PostgreSQL? Скопируйте `api/.env.example` → `api/.env`,
+поправьте `DATABASE_URL` под свой сервер и выполните `npm run setup` (Docker
+пропустится с предупреждением), затем `npm run dev`.
+
+### Ручной запуск (если нужен контроль)
 
 ```bash
 docker compose up -d
-```
 
-PostgreSQL будет доступен на `localhost:5433`, пользователь/пароль/БД — `domio`
-(порт 5433 выбран, чтобы не конфликтовать с локальным Postgres на 5432).
-
-> Альтернатива без Docker: создайте БД `domio` в своём PostgreSQL и укажите её
-> в `api/.env` (`DATABASE_URL`).
-
-### 3. Настроить и запустить API
-
-```bash
 cd api
-cp .env.example .env          # Windows PowerShell: copy .env.example .env
+cp .env.example .env
 npm install
-```
+npm run migration:run
+npm run seed
+npm run start:dev
 
-Откройте `api/.env` и сгенерируйте свой `JWT_ACCESS_SECRET` (минимум 32 символа):
-
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-```
-
-Остальные значения по умолчанию подходят для Docker-базы. Затем:
-
-```bash
-npm run migration:run   # создать схему
-npm run seed            # тестовые пользователи, объекты, брони, отзывы
-npm run start:dev       # API на http://localhost:3000
-```
-
-- Swagger: http://localhost:3000/api/docs
-- API-префикс: `/api`
-
-### 4. Запустить фронтенд (новый терминал)
-
-```bash
+# во втором терминале
 cd web
-cp .env.example .env          # Windows PowerShell: copy .env.example .env
+cp .env.example .env
 npm install
 npm run dev -- --port 5173 --strictPort
 ```
-
-Откройте **http://localhost:5173**.
-
-> Запускайте именно на `5173`: API разрешает CORS только для `WEB_ORIGIN`
-> (`http://localhost:5173`). `--strictPort` не даст Vite молча уехать на 5174.
 
 ## Тестовые аккаунты (после `npm run seed`)
 
@@ -165,6 +152,14 @@ npm run dev -- --port 5173 --strictPort
 8 удобств.
 
 ## Полезные команды
+
+**В корне проекта**
+
+| Команда | Что делает |
+|---|---|
+| `npm run setup` | первичная настройка (env, БД, зависимости, миграции, seed) |
+| `npm run dev` | запуск API и Web одновременно |
+| `npm run db:up` / `npm run db:down` | поднять / остановить PostgreSQL |
 
 **api/**
 
