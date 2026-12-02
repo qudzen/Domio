@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+build/
+coverage/
+
+# env
+.env
+.env.local
+*.local
+
+# uploads
+api/uploads/
+
+# logs
+*.log
+npm-debug.log*
+
+# editors / os
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# test artifacts
+api/uploads-test/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+web/.playwright/

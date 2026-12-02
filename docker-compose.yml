@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: domio-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: domio
+      POSTGRES_PASSWORD: domio
+      POSTGRES_DB: domio
+    ports:
+      - '5433:5432'
+    volumes:
+      - domio_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U domio -d domio']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  domio_pgdata:
